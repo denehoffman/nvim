@@ -5,7 +5,6 @@ return {
 	{ import = "plugins.editor" },
 	{ import = "plugins.search" },
 	{ import = "plugins.formatting" },
-	{ import = "plugins.ai" },
 	{ import = "plugins.git" },
 	{ import = "plugins.lang" },
 	{ import = "plugins.navigation" },

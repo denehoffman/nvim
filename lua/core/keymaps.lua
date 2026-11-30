@@ -89,7 +89,6 @@ wk.add({
 	{ "<leader>c", "<cmd>close<cr>", desc = "close window", mode = "n" },
 
 	{ "<leader>l", group = "lsp" },
-	{ "<leader>a", group = "AI" },
 	{ "<leader>d", group = "debug" },
 	{ "<leader>g", group = "git" },
 	{ "<leader>ld", "<cmd>Trouble diagnostics toggle<cr>", desc = "workspace diagnostics", mode = "n" },

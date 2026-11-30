@@ -84,76 +84,17 @@ return {
 		"L3MON4D3/LuaSnip",
 		config = function()
 			local ls = require("luasnip")
-			local parse = ls.parser.parse_snippet
 
-			local function in_math()
-				return vim.fn["vimtex#syntax#in_mathzone"]() == 1 and vim.fn["vimtex#syntax#in_comment"]() == 0
-			end
-
-			local function math(trig, name, body)
-				return parse({ trig = trig, name = name, condition = in_math, show_condition = in_math }, body)
-			end
-
-			ls.add_snippets("tex", {
-				math("mfrac", "fraction", [[\frac{${1:numerator}}{${2:denominator}}]]),
-				math("mpart", "partial derivative", [[\frac{\partial ${1:f}}{\partial ${2:x}}]]),
-				math(
-					"mmat",
-					"2-by-2 matrix (amsmath)",
-					[[
-\begin{pmatrix}
-	${1:a} & ${2:b} \\\\
-	${3:c} & ${4:d}
-\end{pmatrix}]]
-				),
-				parse({ trig = "lqty", name = "quantity (siunitx v3)" }, [[\qty{${1:1.0}}{${2:\giga\electronvolt}}]]),
-				parse(
-					{ trig = "lalign", name = "aligned equations (amsmath)" },
-					[[
-\begin{align}
-	${1:f(x)} &= ${2:expression}
-	\label{eq:${3:key}}
-\end{align}]]
-				),
-				parse(
-					{ trig = "lfig", name = "figure (graphicx)" },
-					[[
-\begin{figure}[tbp]
-	\centering
-	\includegraphics[width=${1:0.8}\linewidth]{${2:figures/plot.pdf}}
-	\caption{${3:Caption}}
-	\label{fig:${4:key}}
-\end{figure}]]
-				),
-				parse(
-					{ trig = "lplot", name = "plot from a CSV file (pgfplots)" },
-					[[
-\begin{tikzpicture}
-	\begin{axis}[xlabel={${1:x}}, ylabel={${2:y}}]
-		\addplot table[col sep=comma, x=${3:x}, y=${4:y}] {${5:data.csv}};
-	\end{axis}
-\end{tikzpicture}]]
-				),
-				parse(
-					{ trig = "lframe", name = "Beamer frame" },
-					[[
-\begin{frame}{${1:Title}}
-	${2:Content}
-\end{frame}]]
-				),
-				parse(
-					{ trig = "lcols", name = "Beamer columns" },
-					[[
-\begin{columns}[T,onlytextwidth]
-	\begin{column}{0.48\textwidth}
-		${1:Left}
-	\end{column}
-	\begin{column}{0.48\textwidth}
-		${2:Right}
-	\end{column}
-\end{columns}]]
-				),
-			}, { key = "dene_latex" })
+			ls.config.set_config({ update_events = { "TextChanged", "TextChangedI" } })
+			ls.add_snippets("tex", require("snippets.tex"), { key = "dene_latex" })
+			vim.api.nvim_create_autocmd({ "InsertLeave", "BufLeave" }, {
+				group = vim.api.nvim_create_augroup("dene_tex_snippet_cleanup", { clear = true }),
+				callback = function(args)
+					if vim.bo[args.buf].filetype == "tex" and not ls.session.jump_active then
+						ls.unlink_current()
+					end
+				end,
+			})
 		end,
 	},
 }

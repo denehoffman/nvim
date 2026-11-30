@@ -72,11 +72,12 @@ return {
 		config = function()
 			local cmp = require("cmp")
 			local luasnip = require("luasnip")
-			require("luasnip.loaders.from_vscode").lazy_load()
+			require("luasnip.loaders.from_vscode").lazy_load({
+				exclude = { "tex", "latex", "plaintex", "bib", "bibtex" },
+			})
 			luasnip.filetype_extend("rust", { "rustdoc" })
 			luasnip.filetype_extend("python", { "pydoc" })
 			local sources = cmp.config.sources({
-				{ name = "codeium", priority = 80 },
 				{ name = "nvim_lsp", priority = 70 },
 				{ name = "luasnip", priority = 60 },
 				{ name = "path", priority = 50 },
@@ -89,6 +90,14 @@ return {
 					["<C-n>"] = cmp.mapping.select_next_item(),
 					["<C-p>"] = cmp.mapping.select_prev_item(),
 					["<C-e>"] = cmp.mapping.abort(),
+					["<C-Space>"] = cmp.mapping.complete(),
+					["<C-l>"] = cmp.mapping(function(fallback)
+						if luasnip.choice_active() then
+							luasnip.change_choice(1)
+						else
+							fallback()
+						end
+					end, { "i", "s" }),
 					["<CR>"] = cmp.mapping.confirm({ select = false }),
 					["<Tab>"] = cmp.mapping(function(fallback)
 						if cmp.visible() then
@@ -115,10 +124,30 @@ return {
 					end,
 				},
 			})
-			cmp.setup.filetype({ "tex", "plaintex", "bib" }, {
-				sources = vim.tbl_filter(function(source)
-					return source.name ~= "codeium"
-				end, sources),
+			cmp.setup.filetype("tex", {
+				sources = cmp.config.sources({
+					{ name = "luasnip", priority = 80 },
+					{ name = "nvim_lsp", priority = 70 },
+					{ name = "path", priority = 50 },
+				}, { { name = "buffer", priority = 20 } }),
+				mapping = {
+					["<Tab>"] = cmp.mapping(function(fallback)
+						local before_cursor = vim.api.nvim_get_current_line():sub(1, vim.fn.col(".") - 1)
+						if luasnip.expandable() then
+							cmp.abort()
+							luasnip.expand()
+						elseif cmp.visible() then
+							cmp.confirm({ select = true })
+						elseif luasnip.locally_jumpable(1) and before_cursor:match("^%s*\\begin{[^}]*$") then
+							luasnip.jump(1)
+						else
+							fallback()
+						end
+					end, { "i", "s" }),
+					["<S-Tab>"] = cmp.mapping(function(fallback)
+						fallback()
+					end, { "i", "s" }),
+				},
 			})
 		end,
 	},

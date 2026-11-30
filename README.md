@@ -15,7 +15,6 @@ The order keeps the editor usable after every stage.
 - [x] Stop updating plugins during startup.
 - [x] Add explicit plugin update, sync, reload, and health commands.
 - [x] Verify a clean headless startup.
-- [x] Authenticate Windsurf on this computer with `:Codeium Auth`.
 
 ### 2. Make the editor portable with Nix
 
@@ -107,7 +106,7 @@ and plugin work convenient while keeping those plugin revisions reviewable.
 
 The leader key is `;`. Press `;`, pause, and use which-key's menu. The groups
 are organized by job: `;f` files, `;l` language tools, `;t` tests, `;d`
-debugging, `;g` Git, `;a` AI, `;u` UI toggles, and `;p` plugins.
+debugging, `;g` Git, `;u` UI toggles, and `;p` plugins.
 
 Useful starting points:
 
@@ -157,25 +156,14 @@ Folds are syntax aware, but files always open fully unfolded. Use ordinary Vim
 commands such as `za` to toggle the fold under the cursor, `zR` to open all
 folds, and `zM` to close all folds.
 
-## Completion and Windsurf
+## Completion
 
-nvim-cmp combines LSP results, snippets, paths, buffer words, and Windsurf.
+nvim-cmp combines LSP results, snippets, paths, and buffer words.
 Use `Ctrl-n`/`Ctrl-p` or `Tab`/`Shift-Tab` to move through completion items,
 `Enter` to accept the selected item, and `Ctrl-e` to dismiss the menu.
-
-Windsurf's current plugin and commands still use the old Codeium name. On each
-computer, run:
-
-```vim
-:Codeium Auth
-```
-
-Finish the browser login once, then use `;at` or `:Codeium Toggle` to enable
-or disable AI completions. `:checkhealth codeium` diagnoses authentication and
-language-server problems. Windsurf appears in the same cmp popup as LSP,
-snippet, path, and buffer suggestions. Use `Tab`/`Shift-Tab` or
-`Ctrl-n`/`Ctrl-p` to select an item and `Enter` to accept it. Inline ghost text
-is disabled so it cannot compete with the completion menu for `Tab`.
+`Ctrl-Space` requests completion manually. Inside a snippet, dismiss the menu
+with `Ctrl-e`, then use `Tab`/`Shift-Tab` to move between fields. `Ctrl-l`
+cycles the alternatives in a choice field.
 
 ## Formatting and diagnostics
 
@@ -217,22 +205,52 @@ relative path. If only Tectonic is available, `\ll` runs a single build.
 TexLab supplies citation and label completion in the existing completion menu.
 Use `gd` on a citation or reference to jump to its entry or label, and `K` to
 inspect it. When `chktex` is on `PATH`, TexLab also checks LaTeX on open and save.
-Windsurf is off in TeX and BibTeX buffers. Builds populate quickfix without
-opening a split. Conform runs `tex-fmt` on save with line wrapping disabled.
+Builds populate quickfix without opening a split. Conform runs `tex-fmt` on
+save with line wrapping disabled.
 Use `;us` to toggle Neovim's spell checking while editing prose.
 
-Type a snippet trigger, select it in the completion menu, and press `Enter`.
-With the menu closed, `Tab` and `Shift-Tab` move between placeholders.
+LaTeX uses a small custom snippet set. The bundled LaTeX snippets are disabled.
+Type a trigger at the start of a line and press `Tab`, or select its completion
+and press `Enter`. `eq`, `align`, `items`, `enum`, `center`, `figure`, `table`,
+`frame`, and `columns` insert templates with the cursor in the body. Move to
+captions, labels, and titles manually. There are no field sequences in these
+templates.
 
-| Trigger | Inserts |
-| --- | --- |
-| `mfrac`, `mpart`, `mmat` | Fraction, partial derivative, or 2×2 matrix inside math |
-| `lalign`, `lqty` | Labeled `align` block or `siunitx` v3 quantity |
-| `lfig`, `lplot` | `graphicx` figure or a `pgfplots` plot from a CSV |
-| `lframe`, `lcols` | Beamer frame or two columns inside a frame |
+`begin` is the one exception. Type the environment name, then press `Tab` to
+move into its body. The closing name follows your edits. Template shortcuts
+are inactive inside `\begin{...}`, so environment-name completion can work
+there. Leaving insert mode or switching buffers clears the active LaTeX
+snippet. `Shift-Tab` never revisits earlier LaTeX snippet fields.
+
+Create whole documents from the terminal.
+
+```bash
+tex-new paper                # creates main.tex
+tex-new slides talk.tex      # creates talk.tex
+```
+
+The command refuses to overwrite an existing path. The paper is self-contained
+and starts with empty title, author, and date fields. Slides use your dark
+Metropolis theme, usual author/institute, and optional logo paths under
+`../assets`. Compile papers with `latexmk -pdf main.tex` and slides with
+`latexmk -lualatex talk.tex`. The templates live in `templates/`, and the small
+editor templates live in `lua/snippets/tex.lua`.
+
+The flake exports `packages.<system>.tools` for the configured command-line
+tools and `packages.<system>.tex-new` for the document generator. The Neovim
+wrapper adds the tools to `PATH`. The NixOS configuration also installs the tools
+package for use outside the wrapper. To pick up a published Neovim revision,
+run `nix flake update nvim` from the NixOS repository, then rebuild and restart
+Neovim.
+
+Use the generator without installing it.
+
+```bash
+nix run path:/home/dene/.config/nvim#tex-new -- paper main.tex
+```
 
 Load the packages required by each snippet in your preamble, including `amsmath`
-for matrices and `align`. `\lp` uses the LaTeX Treesitter parser and needs a
+for `align` and `booktabs` for `table`. `\lp` uses the LaTeX Treesitter parser and needs a
 Kitty graphics terminal such as Kitty or Ghostty. Use an explicit file extension
 in `\includegraphics` for hover previews. Paths can be relative to the main
 document, including when editing a chapter in a subdirectory. Install

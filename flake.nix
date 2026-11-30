@@ -22,7 +22,6 @@
               package:
               builtins.elem (nixpkgs.lib.getName package) [
                 "barbar.nvim"
-                "codeium"
               ];
           };
           plugins = with pkgs.vimPlugins; [
@@ -80,7 +79,6 @@
             vim-sleuth
             vimtex
             which-key-nvim
-            windsurf-nvim
             (nvim-treesitter.withAllGrammars)
           ];
           pluginLinks = pkgs.linkFarm "dene-neovim-plugins" (
@@ -124,9 +122,12 @@
               llvmPackages.lldb
               ninja
               nixd
+              nixfmt
               nodejs
+              nushell
               (python3.withPackages (ps: [ ps.debugpy ]))
               pkg-config
+              prettier
               ripgrep
               ruff
               rust-analyzer
@@ -141,6 +142,17 @@
               uv
             ]
             ++ lib.optionals stdenv.hostPlatform.isLinux [ gdb ];
+          tools = pkgs.symlinkJoin {
+            name = "dene-neovim-tools";
+            paths = fallbackTools;
+          };
+          tex-new = pkgs.writeShellApplication {
+            name = "tex-new";
+            runtimeInputs = [ pkgs.python3 ];
+            text = ''
+              exec python3 ${./scripts/tex-new.py} --template-dir ${./templates} "$@"
+            '';
+          };
           generatedInit = pkgs.writeText "dene-neovim-init.lua" ''
             vim.opt.runtimepath:prepend(${builtins.toJSON configRoot})
             vim.opt.runtimepath:append(${builtins.toJSON "${pkgs.vimPlugins.nvim-treesitter-parsers.latex}"})
@@ -166,6 +178,7 @@
         {
           default = neovim;
           inherit neovim;
+          inherit tools tex-new;
         }
       );
 
@@ -173,6 +186,10 @@
         default = {
           type = "app";
           program = "${nixpkgs.lib.getExe self.packages.${system}.default}";
+        };
+        tex-new = {
+          type = "app";
+          program = "${nixpkgs.lib.getExe self.packages.${system}.tex-new}";
         };
       });
 

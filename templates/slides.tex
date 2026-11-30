@@ -1,0 +1,49 @@
+% !TeX program = lualatex
+\documentclass{beamer}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tikz}
+\usepackage{appendixnumberbeamer}
+\usetheme[progressbar=frametitle,background=dark,sectionpage=none]{metropolis}
+
+\ifdefined\setsansfont
+    \setsansfont{lmsans10-regular.otf}[
+        BoldFont=lmsans10-bold.otf,
+        ItalicFont=lmsans10-oblique.otf,
+        BoldItalicFont=lmsans10-boldoblique.otf]
+    \setmonofont{lmmono10-regular.otf}
+\fi
+
+\definecolor{wmgold}{rgb}{0.7176,0.5725,0.3412}
+\definecolor{wmgreen}{rgb}{0.0000,0.3059,0.2196}
+\hypersetup{colorlinks=true,urlcolor=wmgold,linkcolor=wmgold,citecolor=wmgold}
+
+\title{}
+\author{N. Dene Hoffman}
+\institute{College of William \& Mary}
+\date{}
+
+\titlegraphic{%
+    \begin{tikzpicture}[remember picture,overlay]
+        \IfFileExists{../assets/WM_Logo_Stacked_Green_Gold.png}{%
+            \node[anchor=south west,fill=white,draw=wmgold,line width=0.7pt,
+                rounded corners=2pt,inner sep=5pt]
+                at ([xshift=0.95cm,yshift=0.65cm]current page.south west)
+                {\includegraphics[width=2cm]{../assets/WM_Logo_Stacked_Green_Gold.png}};
+        }{}
+        \IfFileExists{../assets/GlueX_Logo.png}{%
+            \node[anchor=south east,fill=white,draw=wmgold,line width=0.7pt,
+                rounded corners=2pt,inner sep=5pt]
+                at ([xshift=-0.95cm,yshift=0.65cm]current page.south east)
+                {\includegraphics[width=2cm]{../assets/GlueX_Logo.png}};
+        }{}
+    \end{tikzpicture}%
+}
+\setbeamertemplate{title graphic}{\hbox{\inserttitlegraphic}\nointerlineskip}
+
+\begin{document}
+\begin{frame}[plain,noframenumbering]
+    \titlepage\par\vspace{-\baselineskip}
+\end{frame}
+
+\begin{frame}{}
+\end{frame}
+\end{document}
